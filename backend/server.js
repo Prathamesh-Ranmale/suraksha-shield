@@ -6,6 +6,7 @@ const logger = require('./src/utils/logger');
 let server;
 
 async function start() {
+  env.validateJwtConfig();
   await connectDB(env.mongoUri);
   const app = createApp();
 
@@ -13,7 +14,8 @@ async function start() {
     logger.info('Suraksha Shield backend started', {
       port: env.port,
       environment: env.nodeEnv,
-      apiBase: `/api/v1`,
+      apiBase: '/api/v1',
+      docs: '/api/v1/docs',
     });
   });
 }
