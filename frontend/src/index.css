@@ -1,0 +1,114 @@
+:root {
+  --ss-primary: #003358;
+  --ss-primary-light: #004a7c;
+  --ss-secondary: #1e6b4c;
+  --ss-secondary-soft: #e6f4ee;
+  --ss-bg: #f5f7fb;
+  --ss-surface: #ffffff;
+  --ss-border: #e3e8f0;
+  --ss-text: #18202c;
+  --ss-muted: #5d6a7e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ss-bg);
+  color: var(--ss-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6, .font-headline {
+  font-family: 'Manrope', 'Inter', sans-serif;
+}
+
+.ss-navbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--ss-border);
+}
+
+.btn-ss-primary {
+  background-color: var(--ss-primary);
+  border-color: var(--ss-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-ss-primary:hover,
+.btn-ss-primary:focus {
+  background-color: var(--ss-primary-light);
+  border-color: var(--ss-primary-light);
+  color: #ffffff;
+}
+
+.text-ss-primary {
+  color: var(--ss-primary) !important;
+}
+
+.bg-ss-primary {
+  background-color: var(--ss-primary) !important;
+}
+
+.ss-card {
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 1rem;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.ss-sidebar {
+  width: 256px;
+  min-height: 100vh;
+  background: var(--ss-primary);
+  color: #e2e8f0;
+  flex-shrink: 0;
+}
+
+.ss-sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.65rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.ss-sidebar-link:hover,
+.ss-sidebar-link.active {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.ss-hero {
+  background: linear-gradient(135deg, #003358 0%, #0a4e7d 55%, #1e6b4c 100%);
+  color: #ffffff;
+  border-radius: 1.5rem;
+}
+
+.ss-stat-card {
+  border-left: 4px solid var(--ss-primary);
+}
+
+.ss-disclaimer {
+  font-size: 0.82rem;
+  color: var(--ss-muted);
+  background: #f0f4f8;
+  border: 1px solid #d9e2ec;
+  border-radius: 0.75rem;
+  padding: 0.65rem 1rem;
+}
+
+@media (max-width: 991.98px) {
+  .ss-sidebar {
+    width: 100%;
+    min-height: auto;
+  }
+}

@@ -127,6 +127,48 @@ const openApiSpec = {
         responses: { 200: { description: 'History returned' } },
       },
     },
+    '/providers': {
+      get: { tags: ['Providers'], summary: 'List insurance providers with pagination', responses: { 200: { description: 'Providers returned' } } },
+      post: { tags: ['Providers'], security: [{ bearerAuth: [] }], summary: 'Admin: create provider', responses: { 201: { description: 'Created' } } },
+    },
+    '/providers/{id}': {
+      get: { tags: ['Providers'], summary: 'Get provider details & active policies', responses: { 200: { description: 'Provider returned' } } },
+      put: { tags: ['Providers'], security: [{ bearerAuth: [] }], summary: 'Admin: update provider', responses: { 200: { description: 'Updated' } } },
+      delete: { tags: ['Providers'], security: [{ bearerAuth: [] }], summary: 'Admin: deactivate provider', responses: { 200: { description: 'Deactivated' } } },
+    },
+    '/policies': {
+      get: { tags: ['Policies'], summary: 'Browse/filter/paginate policies', responses: { 200: { description: 'Policies returned' } } },
+      post: { tags: ['Policies'], security: [{ bearerAuth: [] }], summary: 'Admin: create policy', responses: { 201: { description: 'Created' } } },
+    },
+    '/policies/search': {
+      get: { tags: ['Policies'], summary: 'Search policies safely (escaped regex)', responses: { 200: { description: 'Search results' } } },
+    },
+    '/policies/filters': {
+      get: { tags: ['Policies'], summary: 'Get available categories, providers, risk levels & ranges', responses: { 200: { description: 'Filter metadata' } } },
+    },
+    '/policies/import-csv': {
+      post: { tags: ['Policies'], security: [{ bearerAuth: [] }], summary: 'Admin: bulk import policies via CSV', responses: { 201: { description: 'Import summary' } } },
+    },
+    '/policies/{id}': {
+      get: { tags: ['Policies'], summary: 'Get policy with benefits, exclusions & eligibility rules', responses: { 200: { description: 'Policy details' } } },
+      put: { tags: ['Policies'], security: [{ bearerAuth: [] }], summary: 'Admin: update policy (bumps version)', responses: { 200: { description: 'Updated' } } },
+      delete: { tags: ['Policies'], security: [{ bearerAuth: [] }], summary: 'Admin: archive policy safely', responses: { 200: { description: 'Archived' } } },
+    },
+    '/policies/{id}/status': {
+      patch: { tags: ['Policies'], security: [{ bearerAuth: [] }], summary: 'Admin: activate/deactivate/archive policy', responses: { 200: { description: 'Status updated' } } },
+    },
+    '/admin/dashboard': {
+      get: { tags: ['Admin'], security: [{ bearerAuth: [] }], summary: 'Admin: platform overview metrics', responses: { 200: { description: 'Metrics returned' } } },
+    },
+    '/admin/users': {
+      get: { tags: ['Admin'], security: [{ bearerAuth: [] }], summary: 'Admin: list & search users', responses: { 200: { description: 'Users returned' } } },
+    },
+    '/admin/users/{id}/status': {
+      patch: { tags: ['Admin'], security: [{ bearerAuth: [] }], summary: 'Admin: activate or suspend user account', responses: { 200: { description: 'Updated' } } },
+    },
+    '/admin/audit-logs': {
+      get: { tags: ['Admin'], security: [{ bearerAuth: [] }], summary: 'Admin: query immutable audit logs', responses: { 200: { description: 'Audit logs returned' } } },
+    },
   },
 };
 

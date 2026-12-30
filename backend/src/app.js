@@ -12,6 +12,9 @@ const { apiLimiter } = require('./middleware/rateLimit');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
+const providerRoutes = require('./routes/providerRoutes');
+const policyRoutes = require('./routes/policyRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 function createApp() {
   const app = express();
@@ -51,6 +54,9 @@ function createApp() {
 
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/users', userRoutes);
+  app.use('/api/v1/providers', providerRoutes);
+  app.use('/api/v1/policies', policyRoutes);
+  app.use('/api/v1/admin', adminRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
