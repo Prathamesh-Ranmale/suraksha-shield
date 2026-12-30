@@ -15,6 +15,13 @@ const userRoutes = require('./routes/userRoutes');
 const providerRoutes = require('./routes/providerRoutes');
 const policyRoutes = require('./routes/policyRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const recommendationRoutes = require('./routes/recommendationRoutes');
+const comparisonRoutes = require('./routes/comparisonRoutes');
+const savedPolicyRoutes = require('./routes/savedPolicyRoutes');
+const documentRoutes = require('./routes/documentRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const enquiryRoutes = require('./routes/enquiryRoutes');
+const chatbotRoutes = require('./routes/chatbotRoutes');
 
 function createApp() {
   const app = express();
@@ -57,6 +64,13 @@ function createApp() {
   app.use('/api/v1/providers', providerRoutes);
   app.use('/api/v1/policies', policyRoutes);
   app.use('/api/v1/admin', adminRoutes);
+  app.use('/api/v1/recommendations', recommendationRoutes);
+  app.use('/api/v1/comparisons', comparisonRoutes);
+  app.use('/api/v1/saved-policies', savedPolicyRoutes);
+  app.use('/api/v1/documents', documentRoutes);
+  app.use('/api/v1/notifications', notificationRoutes);
+  app.use('/api/v1/enquiries', enquiryRoutes);
+  app.use('/api/v1/chatbot', chatbotRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -9,6 +9,7 @@ const {
   updateUserStatusSchema,
   listAuditLogsQuerySchema,
 } = require('../validators/adminValidators');
+const { createAnnouncementSchema } = require('../validators/featureValidators');
 
 const router = express.Router();
 
@@ -16,6 +17,13 @@ const router = express.Router();
 router.use(authenticate, authorize(ROLES.ADMIN));
 
 router.get('/dashboard', adminController.dashboard);
+router.get('/analytics', adminController.analytics);
+router.get('/reports', adminController.reports);
+router.post(
+  '/notifications/broadcast',
+  validate({ body: createAnnouncementSchema }),
+  adminController.broadcast
+);
 router.get('/users', validate({ query: listUsersQuerySchema }), adminController.listUsers);
 router.patch(
   '/users/:id/status',

@@ -1,14 +1,20 @@
 import { useEffect, useState, useCallback } from 'react';
-import { policyApi } from '../../services/endpoints';
+import { Link } from 'react-router-dom';
+import { policyApi, savedPolicyApi } from '../../services/endpoints';
+import { useAuth } from '../../context/AuthContext';
+import { useCompare } from '../../context/CompareContext';
 import { getApiErrorMessage } from '../../services/api';
 import { LoadingSpinner, ErrorAlert, EmptyState, formatINR } from '../../components/common/UiFeedback';
 
 export function PolicyListPage() {
+  const { user } = useAuth();
+  const { togglePolicy, isSelected } = useCompare();
   const [policies, setPolicies] = useState([]);
   const [meta, setMeta] = useState({ page: 1, totalPages: 1, total: 0 });
   const [filters, setFilters] = useState({ search: '', type: 'all', riskLevel: 'all', sortBy: 'premium_asc', page: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const fetchPolicies = useCallback(async () => {
     setLoading(true);
@@ -94,6 +100,7 @@ export function PolicyListPage() {
         </div>
       </div>
 
+      {notice && <div className="alert alert-success py-2 small">{notice}</div>}
       <ErrorAlert message={error} onRetry={fetchPolicies} />
 
       {loading ? (
@@ -146,8 +153,36 @@ export function PolicyListPage() {
                       </div>
                     </div>
                   </div>
-                  <div className="small text-secondary">
+                  <div className="small text-secondary mb-3">
                     Ages {p.minAge}–{p.maxAge} yrs • {p.durationYears} yr term
+                  </div>
+                  <div className="d-flex gap-2">
+                    <Link to={`/policies/${p._id}`} className="btn btn-sm btn-outline-primary flex-fill">
+                      Details
+                    </Link>
+                    <button
+                      type="button"
+                      className={`btn btn-sm flex-fill ${isSelected(p._id) ? 'btn-success' : 'btn-outline-dark'}`}
+                      onClick={() => togglePolicy(p)}
+                    >
+                      {isSelected(p._id) ? 'Selected' : 'Compare'}
+                    </button>
+                    {user && (
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline-secondary"
+                        onClick={async () => {
+                          try {
+                            await savedPolicyApi.save({ policyId: p._id });
+                            setNotice(`Saved "${p.name}".`);
+                          } catch (err) {
+                            setError(getApiErrorMessage(err));
+                          }
+                        }}
+                      >
+                        Save
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

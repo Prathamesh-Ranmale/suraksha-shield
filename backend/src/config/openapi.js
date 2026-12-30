@@ -169,6 +169,60 @@ const openApiSpec = {
     '/admin/audit-logs': {
       get: { tags: ['Admin'], security: [{ bearerAuth: [] }], summary: 'Admin: query immutable audit logs', responses: { 200: { description: 'Audit logs returned' } } },
     },
+    '/admin/analytics': {
+      get: { tags: ['Admin'], security: [{ bearerAuth: [] }], summary: 'Admin: Recharts analytics aggregations', responses: { 200: { description: 'Analytics returned' } } },
+    },
+    '/admin/reports': {
+      get: { tags: ['Admin'], security: [{ bearerAuth: [] }], summary: 'Admin: export catalogue/providers/customers/enquiries CSV or PDF', responses: { 200: { description: 'Report download' } } },
+    },
+    '/admin/notifications/broadcast': {
+      post: { tags: ['Admin'], security: [{ bearerAuth: [] }], summary: 'Admin: broadcast in-app announcement', responses: { 201: { description: 'Broadcast sent' } } },
+    },
+    '/recommendations': {
+      post: { tags: ['Recommendations'], security: [{ bearerAuth: [] }], summary: 'Run backtracking recommendation engine (single or portfolio mode)', responses: { 201: { description: 'Recommendations generated' } } },
+    },
+    '/recommendations/history': {
+      get: { tags: ['Recommendations'], security: [{ bearerAuth: [] }], summary: 'List user recommendation history snapshots', responses: { 200: { description: 'History returned' } } },
+    },
+    '/recommendations/{id}': {
+      get: { tags: ['Recommendations'], security: [{ bearerAuth: [] }], summary: 'Get recommendation snapshot & rejection explanations', responses: { 200: { description: 'Recommendation returned' } } },
+      delete: { tags: ['Recommendations'], security: [{ bearerAuth: [] }], summary: 'Delete recommendation snapshot', responses: { 200: { description: 'Deleted' } } },
+    },
+    '/recommendations/{id}/pdf': {
+      get: { tags: ['Recommendations'], security: [{ bearerAuth: [] }], summary: 'Download recommendation PDF report', responses: { 200: { description: 'PDF stream' } } },
+    },
+    '/comparisons': {
+      post: { tags: ['Comparisons'], security: [{ bearerAuth: [] }], summary: 'Compare 2–4 active policies and save snapshot', responses: { 201: { description: 'Comparison saved' } } },
+    },
+    '/comparisons/history': {
+      get: { tags: ['Comparisons'], security: [{ bearerAuth: [] }], summary: 'List saved comparison history', responses: { 200: { description: 'History returned' } } },
+    },
+    '/comparisons/{id}/pdf': {
+      get: { tags: ['Comparisons'], security: [{ bearerAuth: [] }], summary: 'Download comparison PDF report', responses: { 200: { description: 'PDF stream' } } },
+    },
+    '/saved-policies': {
+      get: { tags: ['Saved Policies'], security: [{ bearerAuth: [] }], summary: 'List saved favourite policies', responses: { 200: { description: 'Saved list' } } },
+      post: { tags: ['Saved Policies'], security: [{ bearerAuth: [] }], summary: 'Save policy to favourites', responses: { 201: { description: 'Saved' } } },
+    },
+    '/saved-policies/pdf': {
+      get: { tags: ['Saved Policies'], security: [{ bearerAuth: [] }], summary: 'Download saved policies PDF report', responses: { 200: { description: 'PDF stream' } } },
+    },
+    '/documents': {
+      get: { tags: ['Documents'], summary: 'List available policy documents', responses: { 200: { description: 'Documents returned' } } },
+    },
+    '/documents/policies/{id}': {
+      post: { tags: ['Documents'], security: [{ bearerAuth: [] }], summary: 'Admin: upload policy PDF/image document', responses: { 201: { description: 'Uploaded' } } },
+    },
+    '/notifications': {
+      get: { tags: ['Notifications'], security: [{ bearerAuth: [] }], summary: 'List in-app notifications & unread count', responses: { 200: { description: 'Notifications returned' } } },
+    },
+    '/enquiries': {
+      get: { tags: ['Enquiries'], security: [{ bearerAuth: [] }], summary: 'List own enquiries (all for admin)', responses: { 200: { description: 'Enquiries returned' } } },
+      post: { tags: ['Enquiries'], security: [{ bearerAuth: [] }], summary: 'Submit policy enquiry with explicit consent', responses: { 201: { description: 'Enquiry submitted' } } },
+    },
+    '/chatbot/ask': {
+      post: { tags: ['Chatbot'], security: [{ bearerAuth: [] }], summary: 'Ask grounded question using verified DB records & glossary', responses: { 200: { description: 'Grounded answer' } } },
+    },
   },
 };
 

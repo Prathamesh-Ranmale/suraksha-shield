@@ -1,4 +1,6 @@
 const adminService = require('../services/adminService');
+const analyticsService = require('../services/analyticsService');
+const notificationService = require('../services/notificationService');
 const asyncHandler = require('../utils/asyncHandler');
 const { sendSuccess } = require('../utils/apiResponse');
 
@@ -45,9 +47,39 @@ const listAuditLogs = asyncHandler(async (req, res) => {
   });
 });
 
+const analytics = asyncHandler(async (_req, res) => {
+  const data = await analyticsService.getAdminAnalytics();
+  return sendSuccess(res, {
+    statusCode: 200,
+    message: 'Admin analytics fetched.',
+    data,
+  });
+});
+
+const reports = asyncHandler(async (req, res) => {
+  const type = String(req.query.type || 'catalogue');
+  const format = String(req.query.format || 'csv');
+  const report = await analyticsService.exportAdminReport(type, format);
+  res.setHeader('Content-Type', report.contentType);
+  res.setHeader('Content-Disposition', `attachment; filename="${report.fileName}"`);
+  return res.send(report.body);
+});
+
+const broadcast = asyncHandler(async (req, res) => {
+  const result = await notificationService.broadcastAnnouncement(req.body);
+  return sendSuccess(res, {
+    statusCode: 201,
+    message: `Announcement sent to ${result.recipientsCount} active customer(s).`,
+    data: result,
+  });
+});
+
 module.exports = {
   dashboard,
   listUsers,
   updateUserStatus,
   listAuditLogs,
+  analytics,
+  reports,
+  broadcast,
 };

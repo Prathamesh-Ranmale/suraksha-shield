@@ -3,10 +3,13 @@ import { useAuth } from '../../context/AuthContext';
 
 const ADMIN_NAV = [
   { to: '/admin/dashboard', label: 'Overview' },
+  { to: '/admin/analytics', label: 'Analytics' },
   { to: '/admin/policies', label: 'Policies' },
   { to: '/admin/policies/new', label: 'Add Policy' },
   { to: '/admin/providers', label: 'Providers' },
   { to: '/admin/users', label: 'Customers & Users' },
+  { to: '/admin/enquiries', label: 'Enquiries' },
+  { to: '/admin/reports', label: 'Reports & Broadcast' },
   { to: '/admin/audit-logs', label: 'Audit Logs' },
 ];
 
