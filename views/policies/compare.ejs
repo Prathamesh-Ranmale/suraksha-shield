@@ -1,0 +1,148 @@
+<%- include("../partials/header.ejs") %>
+
+<%
+  let cheapestIndex = -1;
+  let highestCoverageIndex = -1;
+  let bestValueIndex = -1;
+  
+  let minPremium = Infinity;
+  let maxCoverage = -Infinity;
+  let maxValueScore = -Infinity;
+  
+  policies.forEach((policy, i) => {
+    const premium = policy.premium;
+    const coverage = policy.coverage;
+    const valueScore = coverage / premium;
+    
+    if (premium < minPremium) {
+      minPremium = premium;
+      cheapestIndex = i;
+    }
+    if (coverage > maxCoverage) {
+      maxCoverage = coverage;
+      highestCoverageIndex = i;
+    }
+    if (valueScore > maxValueScore) {
+      maxValueScore = valueScore;
+      bestValueIndex = i;
+    }
+  });
+%>
+
+<main class="flex-grow-1 bg-light py-5">
+    <div class="container py-3">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/policies" class="text-decoration-none fw-medium text-secondary">Search</a></li>
+                <li class="breadcrumb-item"><a href="javascript:history.back()" class="text-decoration-none fw-medium text-secondary">Results</a></li>
+                <li class="breadcrumb-item active fw-bold" aria-current="page">Compare Policies</li>
+            </ol>
+        </nav>
+
+        <div class="text-center mb-5">
+            <h1 class="display-5 fw-bolder font-headline text-dark mb-2">Compare Policies</h1>
+            <p class="fs-5 text-secondary">Compare features, coverages, premiums, and value ratios side-by-side.</p>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white mb-5">
+            <div class="table-responsive">
+                <table class="table table-bordered mb-0 align-middle text-center" style="min-width: 750px;">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th scope="col" class="text-start bg-primary text-white p-4" style="width: 25%;">Features</th>
+                            <% policies.forEach((policy, i) => { %>
+                                <th scope="col" class="p-4 <%= i === bestValueIndex ? 'bg-primary-subtle text-primary border-primary border-bottom-0' : 'bg-primary text-white' %>" style="width: <%= 75 / policies.length %>%;">
+                                    <div class="d-inline-block bg-white text-primary px-3 py-1 rounded-pill fw-bold small mb-2 border shadow-sm">
+                                        <%= policy.provider %>
+                                    </div>
+                                    <h5 class="fw-bold font-headline mb-0"><%= policy.name %></h5>
+                                    <% if (i === bestValueIndex) { %>
+                                        <span class="badge bg-warning text-dark border border-warning shadow-sm mt-2 px-3 py-1 rounded-pill">⭐ Recommended Match</span>
+                                    <% } %>
+                                </th>
+                            <% }) %>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="text-start fw-bold text-secondary p-3">Policy Type</td>
+                            <% policies.forEach(policy => { %>
+                                <td class="p-3 text-capitalize fw-semibold text-dark">
+                                    <%= policy.type %> Insurance
+                                </td>
+                            <% }) %>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-bold text-secondary p-3">Risk Assessment</td>
+                            <% policies.forEach(policy => { %>
+                                <td class="p-3">
+                                    <span class="badge <%= policy.riskLevel === 'high' ? 'bg-danger' : policy.riskLevel === 'medium' ? 'bg-warning text-dark' : 'bg-success' %> rounded-pill px-3 py-2 text-capitalize">
+                                        <%= policy.riskLevel %> Risk
+                                    </span>
+                                </td>
+                            <% }) %>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-bold text-secondary p-3">Annual Premium (₹)</td>
+                            <% policies.forEach((policy, i) => { %>
+                                <td class="p-3 fs-5 fw-bold text-primary <%= i === cheapestIndex ? 'bg-success-subtle text-success' : '' %>">
+                                    ₹<%= policy.premium.toLocaleString('en-IN') %> / yr
+                                    <% if (i === cheapestIndex) { %>
+                                        <div class="small fw-semibold mt-1" style="font-size: 0.75rem;">Lowest Premium</div>
+                                    <% } %>
+                                </td>
+                            <% }) %>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-bold text-secondary p-3">Coverage Amount (₹)</td>
+                            <% policies.forEach((policy, i) => { %>
+                                <td class="p-3 fs-5 fw-bold text-dark <%= i === highestCoverageIndex ? 'bg-primary-subtle text-primary' : '' %>">
+                                    ₹<%= policy.coverage.toLocaleString('en-IN') %>
+                                    <% if (i === highestCoverageIndex) { %>
+                                        <div class="small fw-semibold mt-1" style="font-size: 0.75rem;">Highest Coverage</div>
+                                    <% } %>
+                                </td>
+                            <% }) %>
+                        </tr>
+                        <tr>
+                            <td class="text-start fw-bold text-secondary p-3">Value Score (Coverage per ₹1)</td>
+                            <% policies.forEach((policy, i) => { %>
+                                <% const valScore = policy.coverage / policy.premium; %>
+                                <td class="p-3 <%= i === bestValueIndex ? 'bg-warning-subtle text-warning-emphasis fw-bold' : '' %>">
+                                    <span class="fs-5 fw-bold">₹<%= valScore.toFixed(2) %></span>
+                                    <div class="small text-secondary" style="font-size: 0.75rem;">coverage per ₹1 premium</div>
+                                </td>
+                            <% }) %>
+                        </tr>
+                        <tr class="table-light">
+                            <td class="text-start fw-bold text-secondary p-3">Actions</td>
+                            <% policies.forEach(policy => { %>
+                                <td class="p-3">
+                                    <div class="d-grid gap-2 justify-content-center">
+                                        <a href="/policies/<%= policy._id %>" class="btn btn-outline-primary btn-sm fw-bold rounded-3 px-4 shadow-sm">
+                                            View Details
+                                        </a>
+                                        <% if (currentUser) { %>
+                                            <form action="/policies/<%= policy._id %>/allocate" method="POST" class="d-inline">
+                                                <button type="submit" class="btn btn-primary btn-sm fw-bold rounded-3 px-4 shadow-sm">
+                                                    Allocate Policy
+                                                </button>
+                                            </form>
+                                        <% } else { %>
+                                            <a href="/login" class="btn btn-primary btn-sm fw-bold rounded-3 px-4 shadow-sm text-decoration-none">
+                                                Login to Allocate
+                                            </a>
+                                        <% } %>
+                                    </div>
+                                </td>
+                            <% }) %>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<%- include("../partials/footer.ejs") %>

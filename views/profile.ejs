@@ -1,0 +1,178 @@
+<%- include("partials/header.ejs") %>
+
+<%
+  let totalPremium = 0;
+  let totalCoverage = 0;
+  if (user.allocatedPolicies && user.allocatedPolicies.length > 0) {
+    user.allocatedPolicies.forEach(p => {
+      totalPremium += p.premium;
+      totalCoverage += p.coverage;
+    });
+  }
+%>
+
+    <main class="flex-grow-1 bg-light py-5">
+        <div class="container py-3">
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h1 class="display-5 fw-bolder font-headline text-dark mb-2">My Dashboard</h1>
+                    <p class="fs-5 text-secondary">Welcome back, <%= user.firstName %> <%= user.lastName %>!</p>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Left Sidebar Column -->
+                <div class="col-md-4">
+                    <!-- User Info Card -->
+                    <div class="card border-0 shadow-sm rounded-4 text-center mb-4 bg-white">
+                        <div class="card-body p-4">
+                            <div class="bg-primary-subtle text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow-sm border border-primary-subtle" style="width: 75px; height: 75px;">
+                                <span class="fs-2 fw-bold font-headline text-primary"><%= user.firstName.charAt(0) %><%= user.lastName.charAt(0) %></span>
+                            </div>
+                            <h4 class="fw-bold mb-1 font-headline">
+                                <%= user.firstName %> <%= user.lastName %>
+                            </h4>
+                            <p class="text-secondary mb-0">
+                                <%= user.email %>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Portfolio Breakdown Chart Card -->
+                    <% if (user.allocatedPolicies && user.allocatedPolicies.length > 0) { %>
+                        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+                            <h5 class="fw-bold font-headline mb-3 text-dark d-flex align-items-center gap-2">
+                                <span class="material-symbols-outlined text-primary fs-4">pie_chart</span>
+                                Coverage Distribution
+                            </h5>
+                            <div style="height: 250px; position: relative;">
+                                <canvas id="profilePortfolioChart"></canvas>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+
+                <!-- Right Details Column -->
+                <div class="col-md-8">
+                    <div class="card border-0 shadow-sm rounded-4 bg-white overflow-hidden mb-4">
+                        <div class="card-header bg-white border-bottom p-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <h4 class="mb-0 fw-bold font-headline d-flex align-items-center gap-2">
+                                <span class="material-symbols-outlined text-primary fs-4">folder_shared</span>
+                                My Allocated Policies
+                            </h4>
+                            <a href="/policies" class="btn btn-outline-primary btn-sm fw-semibold rounded-3 shadow-sm text-decoration-none">
+                                Find More Policies
+                            </a>
+                        </div>
+                        
+                        <% if (user.allocatedPolicies && user.allocatedPolicies.length > 0) { %>
+                            <!-- Aggregate Metrics Row -->
+                            <div class="row g-3 p-4 bg-light border-bottom">
+                                <div class="col-sm-6">
+                                    <div class="bg-white p-3 rounded-3 border text-center shadow-sm">
+                                        <p class="text-secondary text-uppercase fw-bold mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Total Annual Premium</p>
+                                        <h4 class="fw-bold text-primary mb-0 font-headline">₹<%= totalPremium.toLocaleString('en-IN') %> / yr</h4>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="bg-white p-3 rounded-3 border text-center shadow-sm">
+                                        <p class="text-secondary text-uppercase fw-bold mb-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">Total Active Coverage</p>
+                                        <h4 class="fw-bold text-dark mb-0 font-headline">₹<%= totalCoverage.toLocaleString('en-IN') %></h4>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="list-group list-group-flush rounded-bottom-4">
+                                <% user.allocatedPolicies.forEach(policy => { %>
+                                    <a href="/policies/<%= policy._id %>" class="list-group-item list-group-item-action p-4 border-bottom-0">
+                                        <div class="d-flex w-100 justify-content-between align-items-center flex-wrap gap-2">
+                                            <div>
+                                                <h5 class="mb-1 fw-bold text-dark font-headline">
+                                                    <%= policy.name %>
+                                                </h5>
+                                                <p class="mb-2 text-secondary small">
+                                                    <%= policy.provider %> • <span class="text-capitalize"><%= policy.type %> Insurance</span>
+                                                </p>
+                                                <div class="d-flex gap-2 flex-wrap">
+                                                    <span class="badge bg-light text-dark border">
+                                                        Premium: ₹<%= policy.premium.toLocaleString('en-IN') %>
+                                                    </span>
+                                                    <span class="badge bg-light text-dark border">
+                                                        Coverage: ₹<%= policy.coverage.toLocaleString('en-IN') %>
+                                                    </span>
+                                                    <span class="badge <%= policy.riskLevel === 'high' ? 'bg-danger-subtle text-danger border-danger' : policy.riskLevel === 'medium' ? 'bg-warning-subtle text-warning-emphasis border-warning' : 'bg-success-subtle text-success border-success' %> border text-capitalize">
+                                                        <%= policy.riskLevel %> Risk
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <span class="material-symbols-outlined text-primary fs-4">chevron_right</span>
+                                        </div>
+                                    </a>
+                                <% }) %>
+                            </div>
+                        <% } else { %>
+                            <div class="text-center p-5 bg-white">
+                                <span class="material-symbols-outlined text-secondary mb-3" style="font-size: 4rem; opacity: 0.5;">find_in_page</span>
+                                <h5 class="text-secondary fw-semibold">No Policies Allocated Yet</h5>
+                                <p class="text-muted mb-4">Run the optimization engine to find the best policies for your needs.</p>
+                                <a href="/policies" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">Find Policies</a>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            <% if (user.allocatedPolicies && user.allocatedPolicies.length > 0) { %>
+                const ctx = document.getElementById('profilePortfolioChart');
+                if (ctx) {
+                    const policies = <%- JSON.stringify(user.allocatedPolicies) %>;
+                    const typeTotals = {};
+                    policies.forEach(p => {
+                        const t = p.type.charAt(0).toUpperCase() + p.type.slice(1) + " Insurance";
+                        typeTotals[t] = (typeTotals[t] || 0) + p.coverage;
+                    });
+
+                    new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: Object.keys(typeTotals),
+                            datasets: [{
+                                data: Object.values(typeTotals),
+                                backgroundColor: ['#003358', '#2c694e', '#e67e22', '#9b59b6', '#34495e'],
+                                borderWidth: 2,
+                                borderColor: '#ffffff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: {
+                                        boxWidth: 12,
+                                        font: { family: 'Inter', size: 11 }
+                                    }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return ` ${context.label}: ₹${context.raw.toLocaleString('en-IN')}`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            <% } %>
+        });
+    </script>
+
+<%- include("partials/footer.ejs") %>
