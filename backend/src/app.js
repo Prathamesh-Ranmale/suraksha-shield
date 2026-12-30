@@ -7,6 +7,7 @@ const env = require('./config/env');
 const { getDBStatus } = require('./config/db');
 const { openApiSpec } = require('./config/openapi');
 const { sendSuccess } = require('./utils/apiResponse');
+const AppError = require('./utils/AppError');
 const { mongoSanitize } = require('./middleware/sanitize');
 const { apiLimiter } = require('./middleware/rateLimit');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
@@ -26,11 +27,26 @@ const chatbotRoutes = require('./routes/chatbotRoutes');
 function createApp() {
   const app = express();
 
+  if (env.isProduction) {
+    // Required behind Render/reverse proxies so req.ip and rate limiting work accurately
+    app.set('trust proxy', 1);
+  }
+
+  const allowedOrigins = env.clientOrigin
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(
     cors({
-      origin: env.clientOrigin.split(',').map((s) => s.trim()),
+      origin(origin, callback) {
+        if (!origin) return callback(null, true);
+        const normalized = origin.replace(/\/+$/, '');
+        if (allowedOrigins.includes(normalized)) return callback(null, true);
+        return callback(new AppError(`Origin ${origin} not allowed by CORS`, 403, 'CORS_ORIGIN_DENIED'));
+      },
       credentials: true,
     })
   );
@@ -40,6 +56,17 @@ function createApp() {
   app.use(mongoSanitize);
 
   app.use('/api/v1', apiLimiter);
+
+  app.get('/', (_req, res) =>
+    sendSuccess(res, {
+      statusCode: 200,
+      message: 'Suraksha Shield API is running.',
+      data: {
+        health: '/api/v1/health',
+        docs: '/api/v1/docs',
+      },
+    })
+  );
 
   app.get('/api/v1/health', (_req, res) => {
     const db = getDBStatus();
